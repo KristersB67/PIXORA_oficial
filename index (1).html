@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>PIXORA</title>
+<meta name="claude:search" content="Мини-соцсеть PIXORA: регистрация по уникальному имени пользователя и паролю, почта по желанию, ленты коротких постов, редактирование профиля. Похожа на простой микроблог.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--fg:#1d1d1b;--card:#fff;--mut:#6b6a65;--ac:#2f6fed;--bd:#e2e0d8;--er:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--fg:#eeede8;--card:#222220;--mut:#a09f98;--ac:#6c9bff;--bd:#38372f;--er:#ff7b6b}}
+:root[data-theme="dark"]{--bg:#171716;--fg:#eeede8;--card:#222220;--mut:#a09f98;--ac:#6c9bff;--bd:#38372f;--er:#ff7b6b}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
+h1{font-size:24px;margin:8px 0 12px}h2{font-size:18px;margin:0 0 10px}
+input,textarea{width:100%;padding:10px 12px;margin:4px 0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit}
+label{font-size:13px;color:var(--mut)}
+button{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;cursor:pointer}
+button.g{background:none;color:var(--ac);padding:6px 8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.m{color:var(--mut);font-size:13px}.e{color:var(--er);min-height:20px;font-size:14px}
+.pw{position:relative}
+.b{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.w{display:flex;flex-direction:column;align-items:flex-start;max-width:80%;margin:6px 0}.w.me{margin-left:auto;align-items:flex-end}.w .b{max-width:100%;margin:0}
+select{width:100%;padding:10px 12px;margin:4px 0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit}
+.bd{position:fixed;inset:0;background:#0006;z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sh{background:var(--card);color:var(--fg);width:100%;max-width:560px;height:60vh;border-radius:16px 16px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}#sl{flex:1;overflow:auto;margin:8px 0}
+.rc{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}.rc button{padding:1px 8px;font-size:13px;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:12px}.rc button.on{border-color:var(--ac)}
+.pk{position:fixed;z-index:50;background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:4px 6px;display:flex;box-shadow:0 4px 16px #0003}.pk button{font-size:22px}.pw input{padding-right:48px}.eye{position:absolute;right:2px;top:6px;font-size:18px}
+.av{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+.ph{max-width:100%;border-radius:10px;display:block;margin:8px 0}.ph[hidden]{display:none}
+#ml{max-height:50vh;overflow:auto;margin:8px 0}.b{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;margin:6px 0;max-width:80%;width:fit-content;white-space:pre-wrap;overflow-wrap:anywhere}.b.me{margin-left:auto;background:var(--ac);color:#fff;border-color:var(--ac)}
+</style></head><body><main id="app"><p class="m">Загрузка…</p><noscript><p class="m">Нужен JavaScript. На iPhone файл надо открывать в браузере (Safari), а не в предпросмотре «Файлы».</p></noscript></main>
+<script>
+const DB_URL='ВСТАВЬТЕ_АДРЕС_БАЗЫ_СЮДА';
+onerror=m=>{const a=document.querySelector('#app');if(a&&a.textContent.startsWith('Загрузка…'))a.textContent='Ошибка запуска: '+m};
+const $=s=>document.querySelector(s),app=$('#app'),enc=new TextEncoder();
+const rid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now()+Math.random().toString(36).slice(2));
+function sha256(s){const m=unescape(encodeURIComponent(s)),l=m.length,N=(((l+8)>>6)+1)*16,x=new Array(N).fill(0),K=[],H=[];
+ for(let n=2,c=0;c<64;n++){let q=1;for(let d=2;d*d<=n;d++)if(n%d<1){q=0;break}if(q){if(c<8)H[c]=Math.pow(n,.5)%1*4294967296|0;K[c++]=Math.pow(n,1/3)%1*4294967296|0}}
+ for(let i=0;i<l;i++)x[i>>2]|=m.charCodeAt(i)<<(24-(i%4)*8);x[l>>2]|=128<<(24-(l%4)*8);x[N-1]=l*8;
+ const R=(v,n)=>(v>>>n)|(v<<(32-n));
+ for(let o=0;o<N;o+=16){const W=x.slice(o,o+16);for(let i=16;i<64;i++){const a=W[i-15],b=W[i-2];W[i]=(W[i-16]+(R(a,7)^R(a,18)^(a>>>3))+W[i-7]+(R(b,17)^R(b,19)^(b>>>10)))|0}
+  let[a,b,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const t1=(h+(R(e,6)^R(e,11)^R(e,25))+((e&f)^(~e&g))+K[i]+W[i])|0,t2=((R(a,2)^R(a,13)^R(a,22))+((a&b)^(a&c)^(b&c)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}
+  [a,b,c,d,e,f,g,h].forEach((v,i)=>{H[i]=(H[i]+v)|0})}
+ return H.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')}
+async function hash(p,s){if(window.crypto&&crypto.subtle){try{const b=await crypto.subtle.digest('SHA-256',enc.encode(s+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){}}return sha256(s+p)}
+function local(){let d={};try{d=JSON.parse(localStorage.getItem('sn')||'{}')}catch(e){}
+ const subs=[],save=()=>{try{localStorage.setItem('sn',JSON.stringify(d))}catch(e){}};
+ return{shared:false,get:async p=>d[p]||null,set:async(p,v)=>{d[p]=v;save();subs.forEach(f=>f())},del:async p=>{delete d[p];save();subs.forEach(f=>f())},
+ posts:cb=>{const f=()=>cb(Object.keys(d).filter(k=>k.startsWith('posts/')).map(k=>d[k]).sort((a,b)=>b.t-a.t).slice(0,50));subs.push(f);f()},msgs:cb=>{const f=()=>cb(Object.keys(d).filter(k=>k.startsWith('messages/')).map(k=>d[k]).sort((a,b)=>a.t-b.t));subs.push(f);f()},col:(n,cb)=>{const f=()=>cb(Object.keys(d).filter(k=>k.startsWith(n+'/')).map(k=>d[k]));subs.push(f);f()}}}
+function remote(db){return{shared:true,get:async p=>{const s=await db.doc(p).get();return s.exists?s.data():null},set:(p,v)=>db.doc(p).set(v),del:p=>db.doc(p).delete(),
+ posts:cb=>db.collection('posts').orderBy('t','desc').limit(50).onSnapshot(s=>cb(s.docs.map(d=>d.data()))),msgs:cb=>db.collection('messages').orderBy('t','desc').limit(300).onSnapshot(s=>cb(s.docs.map(d=>d.data()).reverse())),col:(n,cb)=>db.collection(n).limit(1000).onSnapshot(s=>cb(s.docs.map(d=>d.data())))}}
+let S,me=null,P={},feed=[],view='feed';
+const sget=()=>{try{return localStorage.getItem('sn_me')}catch(e){return null}},sset=v=>{try{v?localStorage.setItem('sn_me',v):localStorage.removeItem('sn_me')}catch(e){}};
+function el(t,a={},...k){const n=document.createElement(t);for(const[x,v]of Object.entries(a))x==='on'?Object.entries(v).forEach(([e,f])=>n.addEventListener(e,f)):x==='class'?n.className=v:n[x]=v;k.flat().forEach(c=>n.append(c));return n}
+const field=(l,id,type='text',ph='')=>{const i=el('input',{id,type,placeholder:ph,autocomplete:'off'}),lb=el('label',{textContent:l,htmlFor:id});if(type!=='password')return[lb,i];const b=el('button',{type:'button',class:'g eye',textContent:'👁',title:'Показать пароль',on:{click:()=>{const s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'🙈':'👁'}}});return[lb,el('div',{class:'pw'},i,b)]};
+const val=id=>$('#'+id).value.trim(),OK=/^[a-z0-9_]{3,20}$/i;
+function fbase(url){url=url.replace(/\/+$/,'');let T={};const ls=[];
+ const J=(p,o)=>fetch(url+'/'+p+'.json',o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+ const setAt=(ps,data)=>{if(!ps.length){T=data||{};return}let o=T;for(let i=0;i<ps.length-1;i++){const k=ps[i];if(!o[k]||typeof o[k]!=='object')o[k]={};o=o[k]}const k=ps[ps.length-1];if(data===null)delete o[k];else o[k]=data};
+ const notify=c=>ls.forEach(l=>{if(!c||l.n===c)l.f()});
+ const es=new EventSource(url+'/.json'),on=(e,fn)=>es.addEventListener(e,ev=>{try{fn(JSON.parse(ev.data))}catch(x){}});
+ on('put',m=>{const ps=m.path.split('/').filter(Boolean);setAt(ps,m.data);notify(ps[0])});
+ on('patch',m=>{const ps=m.path.split('/').filter(Boolean);for(const k in m.data)setAt(ps.concat(k),m.data[k]);notify(ps[0])});
+ const watch=(n,cb,tf)=>{const f=()=>{const a=Object.values(T[n]||{}).filter(x=>x&&typeof x==='object');cb(tf?tf(a):a)};ls.push({n,f});f()};
+ return{shared:true,get:p=>J(p),set:(p,v)=>J(p,{method:'PUT',body:JSON.stringify(v)}),del:p=>J(p,{method:'DELETE'}),
+  posts:cb=>watch('posts',cb,a=>a.sort((x,y)=>y.t-x.t).slice(0,50)),msgs:cb=>watch('messages',cb,a=>a.sort((x,y)=>x.t-y.t).slice(-300)),col:(n,cb)=>watch(n,cb)}}
+async function tryHttp(){if(!/^https?:/.test(location.protocol))return null;
+ try{const r=await fetch('api/ping',{cache:'no-store'});if(!r.ok||(await r.json()).ok!==1)return null}catch(e){return null}
+ const fs=[],A=async(m,p,b)=>{const r=await fetch('api/doc?p='+encodeURIComponent(p),{method:m,headers:{'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b),cache:'no-store'});if(!r.ok)throw new Error(r.status);return m==='GET'?r.json():null},
+ wr=async(m,p,b)=>{await A(m,p,b);fs.forEach(f=>f())},
+ watch=(n,cb,tf)=>{let v=0;const f=async()=>{try{const r=await fetch('api/col?n='+n+'&v='+v,{cache:'no-store'});if(r.status===200){const j=await r.json();v=j.v;cb(tf?tf(j.items):j.items)}}catch(e){}};fs.push(f);f();setInterval(f,3000)};
+ return{shared:true,get:p=>A('GET',p),set:(p,v)=>wr('PUT',p,v),del:p=>wr('DELETE',p),posts:cb=>watch('posts',cb,a=>a.sort((x,y)=>y.t-x.t).slice(0,50)),msgs:cb=>watch('messages',cb,a=>a.sort((x,y)=>x.t-y.t).slice(-300)),col:(n,cb)=>watch(n,cb)}}
+async function init(){
+ let db=null;try{if(window.claude)db=await Promise.race([claude.use('db'),new Promise(r=>setTimeout(()=>r(null),10000))])}catch(e){}
+ S=db?remote(db):/^https?:\/\//.test(DB_URL)?fbase(DB_URL):(await tryHttp())||local();
+ const id=sget();if(id){let p=null;for(let i=0;i<3;i++){try{p=await S.get('profiles/'+id);break}catch(e){await new Promise(r=>setTimeout(r,800))}}if(p){const bn=await S.get('sbans/'+id).catch(()=>null);if(bn&&active(bn)){sset(null);banNote=banText(bn)}else{me=id;P[id]=p;await loadC();await loadAdmin()}}}
+ render()}
+function authView(){
+ let reg=false;const box=el('div',{class:'c'});
+ const draw=()=>{box.replaceChildren(el('h2',{textContent:reg?'Регистрация':'Вход'}),
+  ...field('Имя пользователя (уникальное, латиница, цифры, _)','u'),
+  ...(reg?field('Имя (можно выдуманное, может повторяться)','n'):[]),
+  ...field('Пароль (от 6 символов)','p','password'),
+  ...(reg?field('Электронная почта (необязательно)','m','email'):[]),
+  el('div',{class:'e',id:'err'}),
+  el('div',{class:'row'},el('button',{textContent:reg?'Создать аккаунт':'Войти',on:{click:go}}),
+   el('button',{class:'g',textContent:reg?'Уже есть аккаунт':'Регистрация',on:{click:()=>{reg=!reg;draw()}}})))};
+ const err=t=>$('#err').textContent=t;
+ async function go(){
+  const u=val('u'),pw=$('#p').value,low=u.toLowerCase();
+  if(!OK.test(u))return err('Имя пользователя: 3–20 символов, латиница, цифры, _');
+  if(pw.length<6)return err('Пароль слишком короткий');
+  try{
+   const ix=await S.get('usernames/'+low);
+   if(!reg){if(!ix)return err('Неверное имя или пароль');
+    const us=await S.get('users/'+ix.uid);if(!us||await hash(pw,us.salt)!==us.hash)return err('Неверное имя или пароль');const bn=await S.get('sbans/'+ix.uid).catch(()=>null);if(bn&&active(bn))return err(banText(bn));
+    me=ix.uid;P[me]=await S.get('profiles/'+me)}
+   else{if(ix)return err('Это имя уже занято');
+    const uid=rid(),salt=rid();
+    await S.set('usernames/'+low,{uid});
+    await S.set('users/'+uid,{salt,hash:await hash(pw,salt),email:val('m')});
+    P[uid]={username:u,name:val('n')||u};await S.set('profiles/'+uid,P[uid]);me=uid}
+   sset(me);banNote='';await loadC();await loadAdmin();render()
+  }catch(e){err('Ошибка сохранения. Попробуйте ещё раз.')}}
+ draw();return box}
+function profView(){
+ const p=P[me],box=el('div',{class:'c'});
+ let nav=p.avatar||'';const pv=el('div',{class:'row'});const drawAv=()=>pv.replaceChildren(av({name:p.name,avatar:nav}),el('button',{class:'g',type:'button',textContent:'Загрузить фото',on:{click:()=>$('#af').click()}}),...(nav?[el('button',{class:'g',type:'button',textContent:'Убрать',on:{click:()=>{nav='';drawAv()}}})]:[]));
+ const af=el('input',{id:'af',type:'file',accept:'image/*',hidden:true,on:{change:async e=>{const f=e.target.files[0];if(f)try{nav=await shrink(f,160,.8);drawAv()}catch(x){}}}});drawAv();
+ S.get('users/'+me).then(u=>{if(u&&$('#pm'))$('#pm').value=u.email||''});
+ box.append(el('h2',{textContent:'Профиль'}),pv,af,...field('Имя пользователя','pu'),...field('Имя','pn'),...field('Электронная почта','pm','email'),...field('Новый пароль (если нужно сменить)','pp','password'),
+  el('div',{class:'e',id:'perr'}),el('button',{textContent:'Сохранить',on:{click:save}}));
+ setTimeout(()=>{$('#pu').value=p.username;$('#pn').value=p.name},0);
+ async function save(){const err=t=>$('#perr').textContent=t,u=val('pu'),low=u.toLowerCase(),old=p.username.toLowerCase();
+  if(!OK.test(u))return err('Имя пользователя: 3–20 символов, латиница, цифры, _');
+  try{if(low!==old){if(await S.get('usernames/'+low))return err('Это имя уже занято');
+    await S.set('usernames/'+low,{uid:me});await S.del('usernames/'+old)}
+   const us=await S.get('users/'+me),np=$('#pp').value;
+   if(np&&np.length<6)return err('Пароль слишком короткий');
+   const salt=np?rid():us.salt;
+   await S.set('users/'+me,{salt,hash:np?await hash(np,salt):us.hash,email:val('pm')});
+   P[me]={username:u,name:val('pn')||u,avatar:nav};await S.set('profiles/'+me,P[me]);err('');view='feed';render()
+  }catch(e){err('Ошибка сохранения')}}
+ return box}
+function feedView(){
+ const box=el('div'),ta=el('textarea',{rows:3,maxLength:500,placeholder:'Что нового?'});
+ let ph='';const pre=el('img',{class:'ph',hidden:true}),pf=el('input',{type:'file',accept:'image/*',hidden:true,on:{change:async e=>{const f=e.target.files[0];if(f)try{ph=await shrink(f,720,.65);pre.src=ph;pre.hidden=false}catch(x){}}}});
+ box.append(el('div',{class:'c'},ta,pre,pf,el('div',{class:'row'},el('button',{class:'g',type:'button',textContent:'📷 Фото',on:{click:()=>pf.click()}}),el('button',{textContent:'Опубликовать',on:{click:async()=>{const t=ta.value.trim();if(!t&&!ph)return;const id=rid(),o={id,uid:me,text:t,t:Date.now()};if(ph)o.photo=ph;ta.value='';ph='';pre.hidden=true;pf.value='';await S.set('posts/'+id,o)}}}))));
+ const list=el('div',{id:'list'});box.append(list);return box}
+let likes=[],cmts=[],vws=[],reacts=[],open=new Set(),drafts={},io=null,seen=new Set();
+function prof(uid,cb){const p=P[uid];if(uid&&!p&&!P['_'+uid]){P['_'+uid]=1;S.get('profiles/'+uid).then(r=>{if(r){P[uid]=r;cb()}})}return p}
+function watchView(n,x){if(seen.has(x.id)||vws.some(v=>v.pid===x.id&&v.uid===me))return;
+ if(!io)io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&(e.intersectionRatio>=.5||e.intersectionRect.height>=250)){const pid=e.target.dataset.pid;io.unobserve(e.target);if(!seen.has(pid)){seen.add(pid);S.set('views/'+pid+'_'+me,{pid,uid:me}).catch(()=>seen.delete(pid))}}}),{threshold:[.1,.25,.5,.75]});
+ n.dataset.pid=x.id;io.observe(n)}
+function cmtRow(k){const q=prof(k.uid,drawFeed);return el('div',{class:'row',style:'justify-content:flex-start;align-items:flex-start;margin:6px 0'},av(q),el('div',{style:'flex:1'},el('b',{textContent:q?q.name:'…'}),el('span',{class:'m',textContent:' '+new Date(k.t).toLocaleString('ru')}),el('div',{style:'white-space:pre-wrap;overflow-wrap:anywhere',textContent:k.text})),el('span',{style:'white-space:nowrap'},...(isAdmin()&&k.uid!==me?[banBtn(k.uid)]:[]),k.uid===me||isAdmin()?el('button',{class:'g',textContent:'✕',title:'Удалить',on:{click:()=>S.del('comments/'+k.id)}}):''))}
+let sheet=null;
+function closeSheet(){if(sheet){sheet.el.remove();sheet=null}}
+function drawSheet(force){if(!sheet)return;const l=sheet.el.querySelector('#sl'),nb=force||l.scrollHeight-l.scrollTop-l.clientHeight<60,cm=cmts.filter(x=>x.pid===sheet.pid).sort((a,b)=>a.t-b.t);
+ l.replaceChildren(...cm.map(cmtRow));if(!cm.length)l.append(el('p',{class:'m',textContent:'Комментариев пока нет.'}));if(nb)l.scrollTop=l.scrollHeight}
+function openSheet(pid){closeSheet();const inp=el('input',{placeholder:'Написать комментарий…',maxLength:500});
+ const send=()=>{const t=inp.value.trim();if(!t)return;inp.value='';const id=rid();S.set('comments/'+id,{id,pid,uid:me,text:t,t:Date.now()})};
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+ const bd=el('div',{class:'bd'},el('div',{class:'sh'},el('div',{class:'row'},el('b',{textContent:'Комментарии'}),el('button',{class:'g',textContent:'✕',title:'Закрыть',on:{click:closeSheet}})),el('div',{id:'sl'}),el('div',{class:'row'},inp,el('button',{textContent:'→',on:{click:send}}))));
+ bd.addEventListener('pointerdown',e=>{if(e.target===bd)closeSheet()});sheet={pid,el:bd};document.body.append(bd);drawSheet(true)}
+function react(mid,e){const id=mid+'_'+me,old=reacts.find(x=>x.mid===mid&&x.uid===me);old&&old.e===e?S.del('reactions/'+id):S.set('reactions/'+id,{mid,uid:me,e})}
+function pick(m,node){const old=document.querySelector('.pk');if(old)old.remove();const r=node.getBoundingClientRect(),d=el('div',{class:'pk'},...['👍','❤️','😂','😮','😢','🙏'].map(e=>el('button',{class:'g',type:'button',textContent:e,on:{click:()=>{d.remove();react(m.id,e)}}})));
+ d.style.top=Math.max(8,r.top-52)+'px';d.style.left=Math.min(Math.max(8,r.left),innerWidth-260)+'px';document.body.append(d);
+ setTimeout(()=>addEventListener('pointerdown',function f(ev){if(!d.contains(ev.target)){d.remove();removeEventListener('pointerdown',f)}}),0)}
+function hold(n,m){let t;const no=()=>clearTimeout(t);n.addEventListener('pointerdown',()=>{t=setTimeout(()=>pick(m,n),450)});['pointerup','pointerleave','pointercancel'].forEach(x=>n.addEventListener(x,no));n.addEventListener('contextmenu',e=>{e.preventDefault();pick(m,n)})}
+function drawFeed(){drawCl();const l=$('#list');if(!l)return;
+ const arr=view==='chn'?feed.filter(x=>x.uid===chsel):feed,fa=document.activeElement,fp=fa&&fa.dataset&&fa.dataset.cp,LK={},CM={},VW={};
+ likes.forEach(x=>(LK[x.pid]=LK[x.pid]||[]).push(x.uid));cmts.slice().sort((a,b)=>a.t-b.t).forEach(x=>(CM[x.pid]=CM[x.pid]||[]).push(x));vws.forEach(x=>(VW[x.pid]=VW[x.pid]||new Set()).add(x.uid));
+ l.replaceChildren(...arr.map(x=>{const p=prof(x.uid,drawFeed),lk=LK[x.id]||[],cm=CM[x.id]||[],liked=lk.includes(me),o=true;
+  const card=el('div',{class:'c'},
+   el('div',{class:'row',style:'justify-content:flex-start'},av(p),el('div',{style:'flex:1'},el('b',{textContent:p?p.name:'…'}),el('div',{class:'m',textContent:p?'@'+p.username:''})),x.uid!==me&&p?el('button',{class:'g',textContent:'✉ Написать',on:{click:()=>{chatWith=x.uid;view='msg';render()}}}):''),
+   el('p',{textContent:x.text,style:'white-space:pre-wrap;margin:8px 0'}),
+   x.photo&&x.photo.startsWith('data:image/')?el('img',{src:x.photo,class:'ph'}):'',
+   el('div',{class:'row'},el('span',{class:'m',textContent:new Date(x.t).toLocaleString('ru')}),el('span',{},...(isAdmin()&&x.uid!==me?[banBtn(x.uid)]:[]),x.uid===me||isAdmin()?el('button',{class:'g',textContent:'Удалить',on:{click:()=>S.del('posts/'+x.id)}}):'')),
+   el('div',{class:'row',style:'justify-content:flex-start;gap:4px;margin-top:6px'},
+    el('button',{class:'g',style:liked?'font-weight:700':'',textContent:(liked?'❤️':'🤍')+' '+lk.length,title:'Нравится',on:{click:()=>{const id=x.id+'_'+me;liked?S.del('likes/'+id):S.set('likes/'+id,{pid:x.id,uid:me,t:Date.now()})}}}),
+    el('button',{class:'g',textContent:'💬 '+cm.length,title:'Комментарии',on:{click:()=>{const n=document.querySelector('[data-cp="'+x.id+'"]');if(n)n.focus()}}}),
+    el('span',{class:'m',style:'margin-left:auto',textContent:'👁 '+(VW[x.id]?VW[x.id].size:0),title:'Просмотры'})));
+  if(o){const inp=el('input',{placeholder:'Написать комментарий…',maxLength:500,value:drafts[x.id]||''});inp.dataset.cp=x.id;
+   const send=()=>{const t=inp.value.trim();if(!t)return;drafts[x.id]='';inp.value='';const id=rid();S.set('comments/'+id,{id,pid:x.id,uid:me,text:t,t:Date.now()})};
+   inp.addEventListener('input',()=>{drafts[x.id]=inp.value});inp.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+   card.append(el('div',{style:'margin-top:10px;border-top:1px solid var(--bd);padding-top:8px'},...(cm.length>3?[el('button',{class:'g',textContent:'Смотреть все комментарии ('+cm.length+')',on:{click:()=>openSheet(x.id)}})]:[]),...cm.slice(-3).map(cmtRow),el('div',{class:'row'},inp,el('button',{textContent:'→',on:{click:send}}))))}
+  watchView(card,x);return card}));
+ if(!arr.length)l.append(el('p',{class:'m',textContent:'Пока нет постов. Напишите первый.'}));drawSheet();
+ if(fp){const n=l.querySelector('[data-cp="'+fp+'"]');if(n){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}}}
+const BASE='https://claude.ai/artifact/CVTfq1WvNMgxntVKoNfFfJ',GR=[['invite','Только по приглашению'],['link','По ссылке'],['all','Все (группа видна в списке)']];
+const hc=()=>{const m=(location.hash||'').match(/^#join-([a-z0-9]+)$/i);return m?m[1].toLowerCase():null};
+let groups=[],gmem=[],gmsgs=[],gsel=null,gmode='list',chsel=null,pendingJoin=hc();
+const members=gid=>gmem.filter(x=>x.gid===gid),mine=()=>gmem.filter(x=>x.uid===me).map(x=>x.gid);
+function toast(t){const n=el('div',{class:'pk',style:'top:12px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:12px'},t);document.body.append(n);setTimeout(()=>n.remove(),3500)}
+async function joinGroup(gid,code){
+ if(await S.get('gbans/'+gid+'_'+me).catch(()=>null))return toast('Вы не можете вступить в эту группу');
+ if(code){const iv=await S.get('invites/'+code).catch(()=>null);if(!iv||iv.used||iv.gid!==gid)return toast('Приглашение недействительно или уже использовано');await S.set('invites/'+code,{...iv,used:true,by:me})}
+ await S.set('gmembers/'+gid+'_'+me,{gid,uid:me,t:Date.now()});gsel=gid;gmode='chat';view='grp';render()}
+async function useCode(code){const iv=await S.get('invites/'+code).catch(()=>null);if(!iv||iv.used)return toast('Приглашение недействительно или уже использовано');return joinGroup(iv.gid,code)}
+async function mkInvite(g){const code=rid().replace(/-/g,'').slice(0,16);await S.set('invites/'+code,{code,gid:g.id,from:me,used:false,t:Date.now()});return code}
+async function sendInv(g,uid){const code=await mkInvite(g),id=rid();await S.set('messages/'+id,{id,from:me,to:uid,text:'Приглашение в группу «'+g.name+'»',inv:{code,name:g.name},t:Date.now()});toast('Приглашение отправлено')}
+async function kick(g,uid){await S.set('gbans/'+g.id+'_'+uid,{gid:g.id,uid,t:Date.now()});await S.del('gmembers/'+g.id+'_'+uid);toast('Участник выгнан и не сможет вступить снова')}
+function grpView(){
+ if(gmode==='new')return newGrp();
+ if(gsel){const g=groups.find(x=>x.id===gsel);if(g){if(g.admin===me||mine().includes(g.id))return gmode==='manage'?manageView(g):gchatView(g);gsel=null}}
+ return el('div',{},el('div',{class:'row'},el('h2',{textContent:'Группы'}),el('button',{textContent:'+',title:'Создать группу',style:'font-size:22px;line-height:1;padding:6px 14px',on:{click:()=>{gmode='new';render()}}})),el('div',{id:'gl'}))}
+function drawGL(){const l=$('#gl');if(!l)return;const my=new Set(mine()),a=groups.filter(g=>my.has(g.id)||g.admin===me),o=groups.filter(g=>g.rule==='all'&&!my.has(g.id)&&g.admin!==me);
+ const row=(g,btn)=>el('div',{class:'c',style:btn?'':'cursor:pointer',on:btn?{}:{click:()=>{gsel=g.id;gmode='chat';render()}}},el('div',{class:'row',style:'justify-content:flex-start'},av({name:g.name,avatar:g.avatar}),el('div',{style:'flex:1'},el('b',{textContent:g.name}),el('div',{class:'m',textContent:members(g.id).length+' участн.'})),btn||''));
+ l.replaceChildren(...(a.length?a.map(g=>row(g)):[el('div',{class:'c'},el('p',{textContent:'У вас нет групп. Желаете создать группу?'}),el('button',{textContent:'Создать группу',on:{click:()=>{gmode='new';render()}}}))]),...(o.length?[el('h2',{textContent:'Открытые группы'}),...o.map(g=>row(g,el('button',{textContent:'Вступить',on:{click:e=>{e.stopPropagation();joinGroup(g.id)}}})))]:[]))}
+function newGrp(){let a0='';const pv=el('div',{class:'row',style:'justify-content:flex-start'}),af=el('input',{type:'file',accept:'image/*',hidden:true});
+ const dA=()=>pv.replaceChildren(av({name:'Г',avatar:a0}),el('button',{class:'g',type:'button',textContent:'Фото группы',on:{click:()=>af.click()}}));
+ af.addEventListener('change',async e=>{const f=e.target.files[0];if(f)try{a0=await shrink(f,160,.8);dA()}catch(x){}});dA();
+ const sel=el('select',{id:'gr'},...GR.map(([v,t])=>el('option',{value:v,textContent:t})));
+ return el('div',{class:'c'},el('h2',{textContent:'Новая группа'}),pv,af,...field('Название группы','gn'),el('label',{textContent:'Кто может добавиться',htmlFor:'gr'}),sel,el('div',{class:'e',id:'gerr'}),
+  el('div',{class:'row'},el('button',{class:'g',textContent:'Отмена',on:{click:()=>{gmode='list';render()}}}),el('button',{textContent:'Создать',on:{click:async()=>{const n=val('gn');if(!n)return $('#gerr').textContent='Введите название';const id=rid();
+   await S.set('groups/'+id,{id,name:n.slice(0,40),avatar:a0,admin:me,rule:sel.value,t:Date.now()});await S.set('gmembers/'+id+'_'+me,{gid:id,uid:me,t:Date.now()});gsel=id;gmode='manage';render()}}})))}
+function gchatView(g){const ta=el('input',{placeholder:'Сообщение…',maxLength:1000}),send=async()=>{const t=ta.value.trim();if(!t)return;ta.value='';const id=rid();await S.set('gmsgs/'+id,{id,gid:g.id,from:me,text:t,t:Date.now()})};
+ ta.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+ return el('div',{class:'c'},el('div',{class:'row'},el('div',{class:'row',style:'justify-content:flex-start'},el('button',{class:'g',textContent:'←',on:{click:()=>{gsel=null;gmode='list';render()}}}),av({name:g.name,avatar:g.avatar}),el('b',{textContent:g.name})),el('button',{class:'g',textContent:g.admin===me?'⚙ Управление':'Участники',on:{click:()=>{gmode='manage';render()}}})),el('div',{id:'gml'}),el('div',{class:'row'},ta,el('button',{textContent:'→',on:{click:send}})))}
+function drawGM(){const l=$('#gml');if(!l)return;const a=gmsgs.filter(m=>m.gid===gsel).sort((x,y)=>x.t-y.t),nb=l.scrollHeight-l.scrollTop-l.clientHeight<80||!l.dataset.d;l.dataset.d=1;
+ const rx={};reacts.forEach(x=>{const o=rx[x.mid]=rx[x.mid]||{};o[x.e]=(o[x.e]||[]).concat(x.uid)});
+ l.replaceChildren(...a.map(m=>{const mn=m.from===me,q=prof(m.from,drawG),b=el('div',{class:'b'+(mn?' me':'')},mn?'':el('div',{class:'m',style:'font-weight:600',textContent:q?q.name:'…'}),el('div',{textContent:m.text}));hold(b,m);const g=rx[m.id]||{},k=Object.keys(g);
+  return el('div',{class:'w'+(mn?' me':'')},b,k.length?el('div',{class:'rc'},...k.map(e=>el('button',{type:'button',class:g[e].includes(me)?'on':'',textContent:e+' '+g[e].length,on:{click:()=>react(m.id,e)}}))):'')}));
+ if(!a.length)l.append(el('p',{class:'m',textContent:'Сообщений пока нет.'}));if(nb)l.scrollTop=l.scrollHeight}
+function manageView(g){const adm=g.admin===me,box=el('div');
+ box.append(el('div',{class:'row',style:'justify-content:flex-start'},el('button',{class:'g',textContent:'←',on:{click:()=>{gmode='chat';render()}}}),el('h2',{textContent:g.name,style:'margin:0'})));
+ if(adm){let nav=g.avatar||'';const pv=el('div',{class:'row',style:'justify-content:flex-start'}),af=el('input',{type:'file',accept:'image/*',hidden:true});
+  const dA=()=>pv.replaceChildren(av({name:g.name,avatar:nav}),el('button',{class:'g',type:'button',textContent:'Сменить фото',on:{click:()=>af.click()}}));
+  af.addEventListener('change',async e=>{const f=e.target.files[0];if(f)try{nav=await shrink(f,160,.8);dA()}catch(x){}});dA();
+  const sel=el('select',{id:'sr'},...GR.map(([v,t])=>el('option',{value:v,textContent:t,selected:v===g.rule})));
+  box.append(el('div',{class:'c'},el('h2',{textContent:'Правила группы'}),pv,af,...field('Название','sn'),el('label',{textContent:'Кто может добавиться',htmlFor:'sr'}),sel,el('button',{textContent:'Сохранить',on:{click:async()=>{await S.set('groups/'+g.id,{...g,name:val('sn').slice(0,40)||g.name,avatar:nav,rule:sel.value});toast('Сохранено')}}})));
+  setTimeout(()=>{const n=$('#sn');if(n)n.value=g.name},0);
+  const ids=[...new Set([...contacts,...msgs.filter(m=>m.from===me||m.to===me).map(m=>m.from===me?m.to:m.from)])],inm=new Set(members(g.id).map(m=>m.uid)),lk=el('div');
+  box.append(el('div',{class:'c'},el('h2',{textContent:'Пригласить (одноразово)'}),
+   ...ids.map(u=>{const p=prof(u,drawG);return el('div',{class:'row',style:'margin:6px 0'},el('div',{class:'row',style:'justify-content:flex-start'},av(p),el('b',{textContent:p?p.name:'…'})),inm.has(u)?el('span',{class:'m',textContent:'В группе'}):el('button',{class:'g',textContent:'Отправить приглашение',on:{click:()=>sendInv(g,u)}}))}),
+   ids.length?'':el('p',{class:'m',textContent:'В «Чатах» пока никого нет.'}),
+   g.rule==='invite'?el('p',{class:'m',textContent:'Ссылка отключена: выбрано «Только по приглашению».'}):el('button',{textContent:'Скопировать ссылку',on:{click:async()=>{const l=BASE+'#join-'+await mkInvite(g);lk.replaceChildren(el('input',{value:l,readOnly:true}));try{await navigator.clipboard.writeText(l);toast('Ссылка скопирована (одноразовая)')}catch(e){toast('Скопируйте ссылку из поля')}}}}),lk))}
+ box.append(el('div',{class:'c'},el('h2',{textContent:'Участники'}),el('div',{id:'gmem'}),adm?'':el('button',{class:'g',textContent:'Выйти из группы',on:{click:async()=>{await S.del('gmembers/'+g.id+'_'+me);gsel=null;gmode='list';render()}}})));return box}
+function drawMem(){const g=groups.find(x=>x.id===gsel),l=$('#gmem');if(!l||!g)return;
+ l.replaceChildren(...members(g.id).map(m=>{const p=prof(m.uid,drawG);return el('div',{class:'row',style:'margin:6px 0'},el('div',{class:'row',style:'justify-content:flex-start'},av(p),el('div',{},el('b',{textContent:p?p.name:'…'}),el('div',{class:'m',textContent:(p?'@'+p.username:'')+(m.uid===g.admin?' · администратор':'')}))),g.admin===me&&m.uid!==me?el('button',{class:'g',textContent:'Выгнать',on:{click:()=>kick(g,m.uid)}}):'')}))}
+function drawG(){if(view!=='grp')return;if(gsel&&gmode!=='new'&&!$('#gml')&&!$('#gmem')&&groups.some(x=>x.id===gsel))return render();drawGL();drawGM();drawMem()}
+function chnView(){if(!chsel)return el('div',{},el('h2',{textContent:'Каналы'}),el('div',{id:'cl'}));const p=prof(chsel,()=>render());
+ return el('div',{},el('div',{class:'c'},el('div',{class:'row',style:'justify-content:flex-start'},el('button',{class:'g',textContent:'←',on:{click:()=>{chsel=null;render()}}}),av(p),el('div',{},el('b',{textContent:p?p.name:'…'}),el('div',{class:'m',textContent:p?'@'+p.username+' · канал':''})),el('div',{style:'margin-left:auto'},isAdmin()?banBtn(chsel):''))),el('div',{id:'list'}))}
+function drawCl(){const l=$('#cl');if(!l)return;const n={},last={};feed.forEach(x=>{n[x.uid]=(n[x.uid]||0)+1;last[x.uid]=Math.max(last[x.uid]||0,x.t)});const ids=Object.keys(n).sort((a,b)=>last[b]-last[a]);
+ l.replaceChildren(...ids.map(u=>{const p=prof(u,drawCl);return el('div',{class:'c',style:'cursor:pointer',on:{click:()=>{chsel=u;render()}}},el('div',{class:'row',style:'justify-content:flex-start'},av(p),el('div',{},el('b',{textContent:p?p.name:'…'}),el('div',{class:'m',textContent:(p?'@'+p.username+' · ':'')+n[u]+' постов'}))))}));
+ if(!ids.length)l.append(el('p',{class:'m',textContent:'Каналов пока нет: никто ничего не публиковал.'}))}
+let sbans=[],banNote='',adminUid=null;
+const isAdmin=()=>!!me&&adminUid===me,active=b=>b.until===0||b.until>Date.now();
+const banText=b=>b.until===0?'Ваш аккаунт заблокирован навсегда. Чтобы продолжить, создайте новый аккаунт.':'Ваш аккаунт заблокирован до '+new Date(b.until).toLocaleString('ru')+'.';
+async function loadAdmin(){let a=await S.get('site/admin').catch(()=>null);
+ if(!a&&P[me]&&P[me].username.toLowerCase()==='kristersb'){let own=true;try{const u=window.claude?await claude.use('user'):null;if(u)own=await u.isOwner()}catch(e){}
+  if(own){await S.set('site/admin',{uid:me,t:Date.now()});a={uid:me}}}
+ adminUid=a?a.uid:null}
+function checkBan(){if(!me)return;const b=sbans.find(x=>x.uid===me);if(b&&active(b)){banNote=banText(b);sset(null);me=null;adminUid=null;render()}}
+const banBtn=uid=>uid===adminUid?'':el('button',{class:'g',textContent:'Забанить',on:{click:()=>banDlg(uid)}});
+async function banUser(uid,days){const u=P[uid]||await S.get('profiles/'+uid).catch(()=>null);await S.set('sbans/'+uid,{uid,until:days?Date.now()+days*864e5:0,t:Date.now(),name:u?u.name:'',username:u?u.username:''});toast('Пользователь забанен')}
+function banDlg(uid){const p=P[uid],bd=el('div',{class:'bd',style:'align-items:center;padding:16px'}),close=()=>bd.remove();
+ bd.append(el('div',{class:'c',style:'width:100%;max-width:360px;margin:0'},el('h2',{textContent:'Забанить '+(p?p.name+' (@'+p.username+')':'пользователя')}),
+  ...[['На 3 дня',3],['На неделю',7],['На месяц',30],['Навсегда',0]].map(([t,d])=>el('button',{style:'display:block;width:100%;margin:6px 0',textContent:t,on:{click:async()=>{await banUser(uid,d);close()}}})),el('button',{class:'g',textContent:'Отмена',on:{click:close}})));
+ bd.addEventListener('pointerdown',e=>{if(e.target===bd)close()});document.body.append(bd)}
+function admView(){return el('div',{},el('h2',{textContent:'Забаненные люди'}),el('div',{id:'ab'}))}
+function drawAdm(){const l=$('#ab');if(!l)return;const a=sbans.filter(b=>active(b)).sort((x,y)=>y.t-x.t);
+ l.replaceChildren(...a.map(b=>{const nm=prof(b.uid,drawAdm)||b;return el('div',{class:'c'},el('div',{class:'row'},el('div',{},el('b',{textContent:nm.name||'…'}),el('div',{class:'m',textContent:'@'+(nm.username||'')+' · '+(b.until===0?'навсегда':'до '+new Date(b.until).toLocaleString('ru'))})),el('button',{textContent:'Разбанить',on:{click:async()=>{await S.del('sbans/'+b.uid);toast('Пользователь разбанен')}}})))}));
+ if(!a.length)l.append(el('p',{class:'m',textContent:'Забаненных нет.'}))}
+let sub=false,msub=false,chatWith=null,msgs=[];
+function shrink(file,max,q){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const i=new Image();i.onerror=no;i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};i.src=r.result};r.readAsDataURL(file)})}
+const av=p=>p&&p.avatar&&p.avatar.startsWith('data:image/')?el('img',{src:p.avatar,class:'av',alt:''}):el('div',{class:'av',textContent:((p&&p.name)||'?')[0].toUpperCase()});
+async function loadP(id){if(!P[id]){const r=await S.get('profiles/'+id).catch(()=>null);if(r)P[id]=r}}
+let contacts=[],adding=false;
+async function loadC(){const r=await S.get('contacts/'+me).catch(()=>null);contacts=(r&&r.ids)||[]}
+async function addContact(uid){if(!contacts.includes(uid)){contacts=[...contacts,uid];await S.set('contacts/'+me,{ids:contacts})}}
+function addView(){
+ const res=el('div'),inp=el('input',{id:'au',placeholder:'Имя пользователя',autocomplete:'off',autocapitalize:'off'});let tm=0,q=0;
+ inp.addEventListener('input',()=>{clearTimeout(tm);const n=++q,u=inp.value.trim().replace(/^@/,'').toLowerCase();if(!u){res.replaceChildren();return}
+  tm=setTimeout(async()=>{const ix=await S.get('usernames/'+u).catch(()=>null);if(n!==q)return;
+   if(!ix){res.replaceChildren(el('p',{class:'m',textContent:'Пользователь не найден'}));return}
+   if(ix.uid===me){res.replaceChildren(el('p',{class:'m',textContent:'Это вы'}));return}
+   await loadP(ix.uid);if(n!==q)return;const p=P[ix.uid],has=contacts.includes(ix.uid);
+   res.replaceChildren(el('div',{class:'row'},el('div',{class:'row',style:'justify-content:flex-start'},av(p),el('div',{},el('b',{textContent:p?p.name:''}),el('div',{class:'m',textContent:'@'+(p?p.username:u)}))),
+    has?el('span',{class:'m',textContent:'Уже в чатах'}):el('button',{textContent:'Добавить чат',on:{click:async()=>{await addContact(ix.uid);adding=false;render()}}})))},300)});
+ return el('div',{class:'c'},el('label',{textContent:'Введите имя пользователя, с которым хотите сделать чат',htmlFor:'au'}),inp,res)}
+function msgView(){const box=el('div');
+ if(!chatWith){
+  box.append(el('div',{class:'row'},el('h2',{textContent:'Чаты'}),el('button',{textContent:'+',title:'Добавить чат',style:'font-size:22px;line-height:1;padding:6px 14px',on:{click:()=>{adding=!adding;render()}}})));
+  if(adding)box.append(addView());
+  box.append(el('div',{id:'dl'}));return box}
+ const p=P[chatWith],ta=el('input',{placeholder:'Сообщение…',maxLength:1000});
+ const send=async()=>{const t=ta.value.trim();if(!t)return;ta.value='';const id=rid();await S.set('messages/'+id,{id,from:me,to:chatWith,text:t,t:Date.now()})};
+ ta.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+ loadP(chatWith).then(()=>{if(chatWith&&P[chatWith]&&!p)render()});
+ box.append(el('div',{class:'c'},el('div',{class:'row',style:'justify-content:flex-start'},el('button',{class:'g',textContent:'←',on:{click:()=>{chatWith=null;render()}}}),av(p),el('b',{textContent:p?p.name+' (@'+p.username+')':'…'})),el('div',{id:'ml'}),el('div',{class:'row'},ta,el('button',{textContent:'→',on:{click:send}}))));return box}
+function drawMsg(){
+ if(chatWith){const l=$('#ml');if(!l)return;const a=msgs.filter(m=>(m.from===me&&m.to===chatWith)||(m.from===chatWith&&m.to===me));
+  const rx={};reacts.forEach(x=>{const o=rx[x.mid]=rx[x.mid]||{};o[x.e]=(o[x.e]||[]).concat(x.uid)});
+  l.replaceChildren(...a.map(m=>{const b=el('div',{class:'b'+(m.from===me?' me':''),textContent:m.text});hold(b,m);if(m.inv&&m.from!==me)b.append(el('div',{},el('button',{class:'g',style:'color:inherit;text-decoration:underline',textContent:'Вступить',on:{click:()=>useCode(m.inv.code)}})));const g=rx[m.id]||{},k=Object.keys(g);
+   return el('div',{class:'w'+(m.from===me?' me':'')},b,k.length?el('div',{class:'rc'},...k.map(e=>el('button',{type:'button',class:g[e].includes(me)?'on':'',textContent:e+' '+g[e].length,on:{click:()=>react(m.id,e)}}))):'')}));if(!a.length)l.append(el('p',{class:'m',textContent:'Сообщений пока нет.'}));l.scrollTop=l.scrollHeight;return}
+ const d=$('#dl');if(!d)return;const last=new Map();
+ msgs.filter(m=>m.from===me||m.to===me).forEach(m=>last.set(m.from===me?m.to:m.from,m));
+ const ids=[...new Set([...contacts,...last.keys()])].sort((a,b)=>((last.get(b)||{}).t||0)-((last.get(a)||{}).t||0));
+ if(!ids.length){if(adding)d.replaceChildren();else d.replaceChildren(el('div',{class:'c'},el('p',{textContent:'У вас нет чатов. Желаете добавить чат?'}),el('button',{textContent:'Добавить чат',on:{click:()=>{adding=true;render()}}})));return}
+ d.replaceChildren(...ids.map(uid=>{const p=P[uid],m=last.get(uid);if(!p)loadP(uid).then(()=>P[uid]&&drawMsg());
+  return el('div',{class:'c',style:'cursor:pointer',on:{click:()=>{chatWith=uid;render()}}},el('div',{class:'row',style:'justify-content:flex-start'},av(p),el('div',{},el('b',{textContent:p?p.name:'…'}),el('div',{class:'m',textContent:m?(m.from===me?'Вы: ':'')+m.text.slice(0,60):'Нет сообщений'}))))}))}
+function render(){
+ app.replaceChildren(el('h1',{textContent:'PIXORA'}));
+ if(!S.shared)app.append(el('p',{class:'m',textContent:'Режим одного устройства: данные хранятся только в этом браузере. Чтобы данные были общими, впишите адрес базы в строку DB_URL в самом начале скрипта.'}));
+ if(!me){if(banNote)app.append(el('div',{class:'c'},el('p',{class:'e',textContent:banNote})));app.append(authView());return}
+ app.append(el('div',{class:'row'},el('span',{class:'m',textContent:'Вы: '+P[me].name+' (@'+P[me].username+')'}),
+  el('span',{style:'display:flex;flex-wrap:wrap;justify-content:flex-end'},...[['feed','Лента'],['msg','Чаты'],['grp','Группы'],['chn','Каналы'],['prof','Профиль'],...(isAdmin()?[['adm','Забаненные']]:[])].map(([v,t])=>el('button',{class:'g',textContent:t,style:view===v?'font-weight:700':'',on:{click:()=>{view=v;if(v==='msg'){chatWith=null;adding=false}if(v==='grp'){gsel=null;gmode='list'}if(v==='chn')chsel=null;render()}}})),
+  el('button',{class:'g',textContent:'Выйти',on:{click:()=>{sset(null);me=null;adminUid=null;contacts=[];chatWith=null;render()}}}))));
+ app.append(view==='feed'?feedView():view==='msg'?msgView():view==='grp'?grpView():view==='chn'?chnView():view==='adm'&&isAdmin()?admView():profView());
+ if(view==='feed'){if(!sub){sub=true;S.posts(a=>{feed=a;drawFeed()});S.col('likes',a=>{likes=a;drawFeed()});S.col('comments',a=>{cmts=a;drawFeed()});S.col('views',a=>{vws=a;drawFeed()});S.col('reactions',a=>{reacts=a;drawMsg();drawG()});S.col('groups',a=>{groups=a;drawG()});S.col('gmembers',a=>{gmem=a;drawG()});S.col('gmsgs',a=>{gmsgs=a;drawG()});S.col('sbans',a=>{sbans=a;checkBan();drawAdm()})}else drawFeed()}
+ if(view==='msg'){drawMsg();if(!msub){msub=true;S.msgs(a=>{msgs=a;drawMsg()})}}if(view==='grp')drawG();if(view==='chn')drawFeed();if(view==='adm')drawAdm();if(pendingJoin){const c=pendingJoin;pendingJoin=null;useCode(c)}}
+init().catch(e=>{app.replaceChildren(el('p',{class:'e',textContent:'Ошибка запуска: '+e.message}))});
+addEventListener('hashchange',()=>{const c=hc();if(c){if(me)useCode(c);else pendingJoin=c}});
+</script></body></html>
